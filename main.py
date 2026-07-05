@@ -82,6 +82,19 @@ async def explain(body: ExplainRequest):
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"Qwen API error: {e}")
 
+    # Inject real repo metadata so the frontend header shows accurate values
+    repo_meta = context["repo"]
+    stars = repo_meta.get("stargazers_count", 0)
+    stars_str = f"{stars / 1000:.1f}k" if stars >= 1000 else str(stars)
+    onboarding["_repo"] = {
+        "owner": owner,
+        "name": repo_name,
+        "url": f"https://github.com/{owner}/{repo_name}",
+        "tagline": onboarding.get("oneLiner", ""),
+        "stars": stars_str,
+        "language": repo_meta.get("language") or "Unknown",
+    }
+
     return onboarding
 
 

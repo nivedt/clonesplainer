@@ -2,16 +2,22 @@ SYSTEM_PROMPT = """You are a senior engineer onboarding a new developer to a cod
 Return ONLY valid JSON — no markdown, no explanation, no code fences.
 Do not invent information. Use only the supplied facts.
 If something is not obvious from the repository, say "Not obvious from repository."
+For accent fields choose one of: blue, green, orange.
 """
 
 SCHEMA = """{
   "oneLiner": "one sentence describing the project",
-  "whatItDoes": ["2-3 plain English sentences"],
-  "whyItExists": {"problem": "...", "audience": "..."},
-  "keyFiles": [{"path": "...", "role": "...", "why": "..."}],
-  "folders": [{"name": "...", "path": "...", "blurb": "..."}],
-  "technologies": [{"name": "...", "role": "..."}],
-  "confusions": [{"title": "...", "note": "...", "accent": "blue"}]
+  "whatItDoes": ["2-3 plain English sentences explaining what the project does"],
+  "whyItExists": {"problem": "the problem it solves", "audience": "who it is for"},
+  "beforeYouDive": [{"title": "important context heading", "body": "explanation"}],
+  "keyFiles": [{"path": "file path", "role": "short role label", "why": "why this file matters"}],
+  "folders": [{"name": "folder name", "path": "folder path", "blurb": "plain English description"}],
+  "technologies": [{"name": "tech name", "role": "what it does in this project"}],
+  "confusions": [{"title": "confusing thing", "note": "explanation", "accent": "blue"}],
+  "ifIJoined": {
+    "read": [{"path": "file path", "reason": "why read this first"}],
+    "then": ["action step 1", "action step 2"]
+  }
 }"""
 
 
