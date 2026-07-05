@@ -12,7 +12,7 @@ def analyze(context: dict) -> dict:
     build_system = _detect_build_system(root_files, files)
     project_type = _detect_project_type(framework, root_files, files)
     entry_points = _detect_entry_points(root_files, language)
-    important_folders = _detect_important_folders(root_files)
+    important_folders = _detect_important_folders(context.get("root_dirs", []))
     technologies = _detect_technologies(root_files, files)
 
     return {
@@ -187,10 +187,10 @@ def _detect_entry_points(root_files, language):
     return [f for f in candidates.get(language, []) if f in root_files]
 
 
-def _detect_important_folders(root_files):
+def _detect_important_folders(root_dirs):
     known = ["src", "app", "lib", "api", "components", "pages", "routes",
              "models", "controllers", "services", "utils", "tests", "docs", "scripts"]
-    return [f for f in known if f in root_files]
+    return [f for f in known if f in root_dirs]
 
 
 def _detect_technologies(root_files, files):

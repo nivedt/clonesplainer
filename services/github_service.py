@@ -42,14 +42,18 @@ class GitHubService:
             response.raise_for_status()
             return response.text
 
-    async def get_root_contents(self, owner: str, repo: str) -> list:
+    async def get_root_contents(self, owner: str, repo: str) -> tuple[list, list]:
+        """Returns (all_names, dir_names)"""
         async with httpx.AsyncClient() as client:
             response = await client.get(
                 f"{GITHUB_API_URL}/repos/{owner}/{repo}/contents/",
                 headers=self.headers,
             )
             response.raise_for_status()
-            return [item["name"] for item in response.json()]
+            items = response.json()
+            all_names = [item["name"] for item in items]
+            dir_names = [item["name"] for item in items if item["type"] == "dir"]
+            return all_names, dir_names
 
     async def get_file(self, owner: str, repo: str, path: str) -> str:
         async with httpx.AsyncClient() as client:
@@ -63,7 +67,7 @@ class GitHubService:
             return response.text
 
     async def collect_repository_context(self, owner: str, repo: str) -> dict:
-        repo_data, readme, root_files = await asyncio.gather(
+        repo_data, readme, (root_files, root_dirs) = await asyncio.gather(
             self.get_repository(owner, repo),
             self.get_readme(owner, repo),
             self.get_root_contents(owner, repo),
@@ -74,4 +78,4 @@ class GitHubService:
                 content = await self.get_file(owner, repo, name)
                 if content:
                     files[name] = content
-        return {"repo": repo_data, "readme": readme, "root_files": root_files, "files": files}
+        return {"repo": repo_data, "readme": readme, "root_files": root_files, "root_dirs": root_dirs, "files": files}
